@@ -11,22 +11,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Trash2, Plus, LogOut, Upload, Link, Loader2 } from "lucide-react";
+import { Trash2, Plus, LogOut, Upload, Link, Loader2, Edit, Save, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   uploadImageToCloudinary,
   CloudinaryUploadError,
 } from "@/lib/cloudinary";
 import {
-  getAllProducts,
-  createProduct,
-  deleteProduct as deleteProductApi,
-  Product,
+  getAllCameras,
+  createCamera,
+  updateCamera,
+  deleteCamera as deleteCameraApi,
+  Camera,
 } from "@/lib/api";
 
 const Admin = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [cameras, setCameras] = useState<Camera[]>([]);
   const [newProduct, setNewProduct] = useState({
     name: "",
     category: "",
@@ -37,6 +38,8 @@ const Admin = () => {
   const [uploadMethod, setUploadMethod] = useState<"url" | "upload">("url");
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [editingCamera, setEditingCamera] = useState<Camera | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
 
   const categories = [
@@ -54,147 +57,43 @@ const Admin = () => {
 
 
   const fetchProducts = useCallback(async () => {
-    // Initial products data (same as in Products.tsx)
-    const fallbackProducts: Product[] = [
+  // Initial cameras data (fallback when API is not available)
+  const fallbackCameras: Camera[] = [
       {
-        id: 1,
+        _id: "1",
         name: "SONY S3",
         category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.5,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       },
       {
-        id: 2,
+        _id: "2",
         name: "SONY R5",
         category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.8,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       },
       {
-        id: 3,
+        _id: "3",
         name: "SONY R4",
         category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 4,
-        name: "SONY R3",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 5,
-        name: "SONY FX9",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-      },
-      {
-        id: 6,
-        name: "SONY FX6",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-      },
-      {
-        id: 7,
-        name: "SONY FX3",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 8,
-        name: "SONY A7 M4",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 9,
-        name: "SONY A7 M3",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 10,
-        name: "SONY VENICE 2",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-      },
-      {
-        id: 11,
-        name: "SONY VENICE 2 WITH RIALTO",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-      },
-      {
-        id: 12,
-        name: "NIKON Z8",
-        category: "cameras",
-        image:
-          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-      },
-      {
-        id: 13,
-        name: "Canon EF 24-70mm f/2.8L",
-        category: "lenses",
-        image:
-          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-      },
-      {
-        id: 14,
-        name: "Sony FE 70-200mm f/2.8",
-        category: "lenses",
-        image:
-          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-      },
-      {
-        id: 15,
-        name: "Sigma 35mm f/1.4",
-        category: "lenses",
-        image:
-          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-      },
-      {
-        id: 16,
-        name: "GoPro Hero 12",
-        category: "action",
-        image:
-          "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-      },
-      {
-        id: 17,
-        name: "DJI Osmo Action 4",
-        category: "action",
-        image:
-          "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-      },
-      {
-        id: 18,
-        name: "DJI RS 3 Pro",
-        category: "gimbals",
-        image:
-          "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-      },
-      {
-        id: 19,
-        name: "Zhiyun Crane 3S",
-        category: "gimbals",
-        image:
-          "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-      },
-      {
-        id: 20,
-        name: "Tilta Nucleus-M",
-        category: "focus",
-        image:
-          "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.7,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       },
     ];
 
@@ -202,17 +101,16 @@ const Admin = () => {
       // Check if API URL is configured
       const apiUrl = import.meta.env.VITE_API_URL;
       if (!apiUrl) {
-        console.warn("API URL not configured, using fallback data");
-        setProducts(fallbackProducts);
+        setCameras(fallbackCameras);
         return;
       }
       
-      const data = await getAllProducts();
-      setProducts(data);
+      const data = await getAllCameras();
+      setCameras(data);
     } catch (error) {
-      console.error("Failed to fetch products:", error);
-      // Fallback to initial products if API fails
-      setProducts(fallbackProducts);
+      console.error("Failed to fetch cameras:", error);
+      // Fallback to initial cameras if API fails
+      setCameras(fallbackCameras);
       toast({
         title: "Warning",
         description: "Using offline data. API connection failed.",
@@ -222,7 +120,7 @@ const Admin = () => {
   }, [toast]);
 
   useEffect(() => {
-    // Fetch products from API when authenticated
+    // Fetch cameras from API when authenticated
     if (isAuthenticated) {
       fetchProducts();
     }
@@ -271,12 +169,33 @@ const Admin = () => {
     }
   };
 
+  const handleEditCamera = (camera: Camera) => {
+    setEditingCamera(camera);
+    setIsEditing(true);
+    setNewProduct({
+      name: camera.name,
+      category: camera.category,
+      image: camera.image,
+    });
+    setImagePreview(camera.image);
+    setUploadMethod("url"); // Default to URL for editing
+  };
+
+  const handleCancelEdit = () => {
+    setEditingCamera(null);
+    setIsEditing(false);
+    setNewProduct({ name: "", category: "", image: "" });
+    setImageFile(null);
+    setImagePreview("");
+    setUploadProgress(0);
+  };
+
   const handleAddProduct = async () => {
     // Validation
     if (!newProduct.name || !newProduct.category) {
       toast({
         title: "Error",
-        description: "Please fill in product name and category",
+        description: "Please fill in camera name and category",
         variant: "destructive",
       });
       return;
@@ -342,89 +261,119 @@ const Admin = () => {
       }
     }
 
-    // Create product via API
+    // Create or update camera via API
     try {
       const apiUrl = import.meta.env.VITE_API_URL;
+      
       if (!apiUrl) {
         // Fallback: add to local state only
-        const newId = Math.max(...products.map(p => p.id), 0) + 1;
-        const createdProduct = {
-          id: newId,
+        const newId = Math.max(...cameras.map(c => parseInt(c._id)), 0) + 1;
+        const createdCamera = {
+          _id: newId.toString(),
           name: newProduct.name,
           category: newProduct.category,
           image: imageUrl,
+          specifications: { connectivity: [] },
+          inStock: true,
+          stockQuantity: 1,
+          rating: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
         
-        setProducts([...products, createdProduct]);
+        setCameras([...cameras, createdCamera]);
         
         toast({
-          title: "Product Added (Offline)",
-          description: `${createdProduct.name} has been added locally`,
+          title: "Camera Added (Offline)",
+          description: `${createdCamera.name} has been added locally`,
         });
       } else {
-        const createdProduct = await createProduct({
-          name: newProduct.name,
-          category: newProduct.category,
-          image: imageUrl,
-        });
+        if (isEditing && editingCamera) {
+          // Update existing camera
+          const updatedCamera = await updateCamera(editingCamera._id, {
+            name: newProduct.name,
+            category: newProduct.category,
+            image: imageUrl,
+          });
 
-        // Update local state
-        setProducts([...products, createdProduct]);
+          // Update local state
+          setCameras(cameras.map(c => c._id === editingCamera._id ? updatedCamera : c));
 
-        toast({
-          title: "Product Added",
-          description: `${createdProduct.name} has been added successfully`,
-        });
+          toast({
+            title: "Camera Updated",
+            description: `${updatedCamera.name} has been updated successfully`,
+          });
+
+          // Reset edit mode
+          handleCancelEdit();
+        } else {
+          // Create new camera
+          const createdCamera = await createCamera({
+            name: newProduct.name,
+            category: newProduct.category,
+            image: imageUrl,
+          });
+
+          // Update local state
+          setCameras([...cameras, createdCamera]);
+
+          toast({
+            title: "Camera Added",
+            description: `${createdCamera.name} has been added successfully`,
+          });
+        }
       }
 
-      // Reset form
-      setNewProduct({ name: "", category: "", image: "" });
-      setImageFile(null);
-      setImagePreview("");
-      setUploadProgress(0);
+      // Reset form only if not editing
+      if (!isEditing) {
+        setNewProduct({ name: "", category: "", image: "" });
+        setImageFile(null);
+        setImagePreview("");
+        setUploadProgress(0);
+      }
     } catch (error) {
-      console.error("Failed to create product:", error);
+      console.error("Failed to create/update camera:", error);
       toast({
         title: "Error",
-        description: "Failed to add product. Please try again.",
+        description: "Failed to save camera. Please try again.",
         variant: "destructive",
       });
     }
   };
 
-  const handleDeleteProduct = async (id: number) => {
-    const productToDelete = products.find((p) => p.id === id);
+  const handleDeleteCamera = async (id: string) => {
+    const cameraToDelete = cameras.find((c) => c._id === id);
     if (
-      confirm(`Are you sure you want to delete "${productToDelete?.name}"?`)
+      confirm(`Are you sure you want to delete "${cameraToDelete?.name}"?`)
     ) {
       try {
         const apiUrl = import.meta.env.VITE_API_URL;
         if (!apiUrl) {
           // Fallback: remove from local state only
-          const updatedProducts = products.filter((p) => p.id !== id);
-          setProducts(updatedProducts);
+          const updatedCameras = cameras.filter((c) => c._id !== id);
+          setCameras(updatedCameras);
           
           toast({
-            title: "Product Deleted (Offline)",
-            description: `${productToDelete?.name} has been removed locally`,
+            title: "Camera Deleted (Offline)",
+            description: `${cameraToDelete?.name} has been removed locally`,
           });
         } else {
-          await deleteProductApi(id);
+          await deleteCameraApi(id);
 
           // Update local state
-          const updatedProducts = products.filter((p) => p.id !== id);
-          setProducts(updatedProducts);
+          const updatedCameras = cameras.filter((c) => c._id !== id);
+          setCameras(updatedCameras);
 
           toast({
-            title: "Product Deleted",
-            description: `${productToDelete?.name} has been deleted`,
+            title: "Camera Deleted",
+            description: `${cameraToDelete?.name} has been deleted`,
           });
         }
       } catch (error) {
-        console.error("Failed to delete product:", error);
+        console.error("Failed to delete camera:", error);
         toast({
           title: "Error",
-          description: "Failed to delete product. Please try again.",
+          description: "Failed to delete camera. Please try again.",
           variant: "destructive",
         });
       }
@@ -470,25 +419,34 @@ const Admin = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Plus className="w-5 h-5" />
-                Add New Product
+                {isEditing ? (
+                  <>
+                    <Edit className="w-5 h-5" />
+                    Edit Camera
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-5 h-5" />
+                    Add New Camera
+                  </>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="product-name">Product Name</Label>
+                <Label htmlFor="camera-name">Camera Name</Label>
                 <Input
-                  id="product-name"
+                  id="camera-name"
                   value={newProduct.name}
                   onChange={(e) =>
                     setNewProduct({ ...newProduct, name: e.target.value })
                   }
-                  placeholder="Enter product name"
+                  placeholder="Enter camera name"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="product-category">Category</Label>
+                <Label htmlFor="camera-category">Category</Label>
                 <Select
                   value={newProduct.category}
                   onValueChange={(value) =>
@@ -509,7 +467,7 @@ const Admin = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Product Image</Label>
+                <Label>Camera Image</Label>
                 <Tabs
                   value={uploadMethod}
                   onValueChange={(value: "url" | "upload") => {
@@ -539,7 +497,7 @@ const Admin = () => {
 
                   <TabsContent value="url" className="space-y-2">
                     <Input
-                      id="product-image-url"
+                      id="camera-image-url"
                       value={newProduct.image}
                       onChange={(e) =>
                         setNewProduct({ ...newProduct, image: e.target.value })
@@ -563,14 +521,14 @@ const Admin = () => {
                   <TabsContent value="upload" className="space-y-2">
                     <div className="border-2 border-dashed border-border rounded-lg p-4 text-center">
                       <Input
-                        id="product-image-file"
+                        id="camera-image-file"
                         type="file"
                         accept="image/*"
                         onChange={handleImageFileChange}
                         className="hidden"
                       />
                       <Label
-                        htmlFor="product-image-file"
+                        htmlFor="camera-image-file"
                         className="flex flex-col items-center gap-2 cursor-pointer hover:bg-muted/50 p-4 rounded-md transition-colors"
                       >
                         <Upload className="w-8 h-8 text-muted-foreground" />
@@ -614,64 +572,96 @@ const Admin = () => {
                 </div>
               )}
 
-              <Button
-                onClick={handleAddProduct}
-                className="w-full"
-                disabled={isUploading}
-              >
-                {isUploading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Product
-                  </>
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleAddProduct}
+                  className="flex-1"
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : isEditing ? (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Update Camera
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Camera
+                    </>
+                  )}
+                </Button>
+                {isEditing && (
+                  <Button
+                    onClick={handleCancelEdit}
+                    variant="outline"
+                    disabled={isUploading}
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Cancel
+                  </Button>
                 )}
-              </Button>
+              </div>
             </CardContent>
           </Card>
 
-          {/* Products List */}
+          {/* Cameras List */}
           <Card>
             <CardHeader>
-              <CardTitle>Existing Products ({products.length})</CardTitle>
+              <CardTitle>Existing Cameras ({cameras.length})</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4">
-                {products.map((product) => (
+                {cameras.map((camera) => (
                   <div
-                    key={product.id}
-                    className="flex items-center gap-4 p-4 border border-border rounded-lg hover:bg-card/50 transition-colors"
+                    key={camera._id}
+                    className={`flex items-center gap-4 p-4 border rounded-lg transition-colors ${
+                      editingCamera?._id === camera._id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-card/50"
+                    }`}
                   >
                     <img
-                      src={product.image}
-                      alt={product.name}
+                      src={camera.image}
+                      alt={camera.name}
                       className="w-16 h-16 object-cover rounded-md"
                     />
                     <div className="flex-1">
-                      <h3 className="font-semibold">{product.name}</h3>
+                      <h3 className="font-semibold">{camera.name}</h3>
                       <p className="text-sm text-muted-foreground capitalize">
-                        {categories.find((c) => c.value === product.category)
-                          ?.label || product.category}
+                        {categories.find((c) => c.value === camera.category)
+                          ?.label || camera.category}
                       </p>
                     </div>
-                    <Button
-                      onClick={() => handleDeleteProduct(product.id)}
-                      variant="destructive"
-                      size="sm"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleEditCamera(camera)}
+                        variant="outline"
+                        size="sm"
+                        disabled={isEditing}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        onClick={() => handleDeleteCamera(camera._id)}
+                        variant="destructive"
+                        size="sm"
+                        disabled={isEditing}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
 
-              {products.length === 0 && (
+              {cameras.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
-                  No products available. Add your first product!
+                  No cameras available. Add your first camera!
                 </div>
               )}
             </CardContent>

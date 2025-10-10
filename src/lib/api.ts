@@ -1,128 +1,146 @@
 /**
- * API Client for Product Management
+ * API Client for Camera Management
  *
- * This module handles all API calls to the backend server
- * for CRUD operations on products.
+ * This module handles all API calls to the MongoDB backend server
+ * for CRUD operations on cameras.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-export interface Product {
-  id: number;
+export interface Camera {
+  _id: string;
+  name: string;
+  category: string;
+  image: string;
+  specifications: {
+    connectivity: string[];
+  };
+  inStock: boolean;
+  stockQuantity: number;
+  rating: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCameraDto {
   name: string;
   category: string;
   image: string;
 }
 
-export interface CreateProductDto {
-  name: string;
-  category: string;
-  image: string;
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
 }
 
 /**
- * Fetch all products from the server
+ * Fetch all cameras from the server
  */
-export async function getAllProducts(): Promise<Product[]> {
+export async function getAllCameras(): Promise<Camera[]> {
   try {
-    const response = await fetch(`${API_BASE_URL}/products`);
+    const response = await fetch(`${API_BASE_URL}/api/cameras`);
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch products: ${response.statusText}`);
+      throw new Error(`Failed to fetch cameras: ${response.statusText}`);
     }
 
-    return await response.json();
+    const result: ApiResponse<Camera[]> = await response.json();
+    return result.data;
   } catch (error) {
-    console.error("Error fetching products:", error);
+    console.error("Error fetching cameras:", error);
     throw error;
   }
 }
 
 /**
- * Get a single product by ID
+ * Get a single camera by ID
  */
-export async function getProductById(id: number): Promise<Product> {
+export async function getCameraById(id: string): Promise<Camera> {
   try {
-    const response = await fetch(`${API_BASE_URL}/products/${id}`);
+    const response = await fetch(`${API_BASE_URL}/api/cameras/${id}`);
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch product: ${response.statusText}`);
+      throw new Error(`Failed to fetch camera: ${response.statusText}`);
     }
 
-    return await response.json();
+    const result: ApiResponse<Camera> = await response.json();
+    return result.data;
   } catch (error) {
-    console.error(`Error fetching product ${id}:`, error);
+    console.error(`Error fetching camera ${id}:`, error);
     throw error;
   }
 }
 
 /**
- * Create a new product
+ * Create a new camera
  */
-export async function createProduct(
-  product: CreateProductDto
-): Promise<Product> {
+export async function createCamera(
+  camera: CreateCameraDto
+): Promise<Camera> {
   try {
-    const response = await fetch(`${API_BASE_URL}/products`, {
+    const response = await fetch(`${API_BASE_URL}/api/cameras`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(product),
+      body: JSON.stringify(camera),
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to create product: ${response.statusText}`);
+      throw new Error(`Failed to create camera: ${response.statusText}`);
     }
 
-    return await response.json();
+    const result: ApiResponse<Camera> = await response.json();
+    return result.data;
   } catch (error) {
-    console.error("Error creating product:", error);
+    console.error("Error creating camera:", error);
     throw error;
   }
 }
 
 /**
- * Update an existing product
+ * Update an existing camera
  */
-export async function updateProduct(
-  id: number,
-  product: Partial<CreateProductDto>
-): Promise<Product> {
+export async function updateCamera(
+  id: string,
+  camera: Partial<CreateCameraDto>
+): Promise<Camera> {
   try {
-    const response = await fetch(`${API_BASE_URL}/products/${id}`, {
-      method: "PATCH",
+    const response = await fetch(`${API_BASE_URL}/api/cameras/${id}`, {
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(product),
+      body: JSON.stringify(camera),
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to update product: ${response.statusText}`);
+      throw new Error(`Failed to update camera: ${response.statusText}`);
     }
 
-    return await response.json();
+    const result: ApiResponse<Camera> = await response.json();
+    return result.data;
   } catch (error) {
-    console.error(`Error updating product ${id}:`, error);
+    console.error(`Error updating camera ${id}:`, error);
     throw error;
   }
 }
 
 /**
- * Delete a product
+ * Delete a camera
  */
-export async function deleteProduct(id: number): Promise<void> {
+export async function deleteCamera(id: string): Promise<void> {
   try {
-    const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/api/cameras/${id}`, {
       method: "DELETE",
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to delete product: ${response.statusText}`);
+      throw new Error(`Failed to delete camera: ${response.statusText}`);
     }
   } catch (error) {
-    console.error(`Error deleting product ${id}:`, error);
+    console.error(`Error deleting camera ${id}:`, error);
     throw error;
   }
 }

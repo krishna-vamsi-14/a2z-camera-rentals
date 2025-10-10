@@ -21,9 +21,9 @@ const LatestCollection = () => {
 
   const fetchLatestProducts = async () => {
     try {
-      const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+      const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
       const response = await fetch(
-        `${API_URL}/products?_sort=id&_order=desc&_limit=6`
+        `${API_URL}/api/cameras?limit=6&sort=createdAt:desc`
       );
       if (response.ok) {
         const products = await response.json();

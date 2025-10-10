@@ -5,185 +5,105 @@ import productsHero from "@/assets/products-hero.jpg";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { getAllProducts, Product } from "@/lib/api";
+import { getAllCameras, Camera } from "@/lib/api";
 
 const Products = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [visibleProducts, setVisibleProducts] = useState(12);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [visibleCameras, setVisibleCameras] = useState(12);
+  const [cameras, setCameras] = useState<Camera[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Initial products data
-  const initialProducts: Product[] = [
-    {
-      id: 1,
-      name: "SONY S3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 2,
-      name: "SONY R5",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 3,
-      name: "SONY R4",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 4,
-      name: "SONY R3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 5,
-      name: "SONY FX9",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 6,
-      name: "SONY FX6",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 7,
-      name: "SONY FX3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 8,
-      name: "SONY A7 M4",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 9,
-      name: "SONY A7 M3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 10,
-      name: "SONY VENICE 2",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 11,
-      name: "SONY VENICE 2 WITH RIALTO",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 12,
-      name: "NIKON Z8",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 13,
-      name: "Canon EF 24-70mm f/2.8L",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 14,
-      name: "Sony FE 70-200mm f/2.8",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 15,
-      name: "Sigma 35mm f/1.4",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 16,
-      name: "GoPro Hero 12",
-      category: "action",
-      image:
-        "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-    },
-    {
-      id: 17,
-      name: "DJI Osmo Action 4",
-      category: "action",
-      image:
-        "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-    },
-    {
-      id: 18,
-      name: "DJI RS 3 Pro",
-      category: "gimbals",
-      image:
-        "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-    },
-    {
-      id: 19,
-      name: "Zhiyun Crane 3S",
-      category: "gimbals",
-      image:
-        "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-    },
-    {
-      id: 20,
-      name: "Tilta Nucleus-M",
-      category: "focus",
-      image:
-        "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
-    },
-  ];
-
   useEffect(() => {
-    // Fetch products from API
-    const fetchProducts = async () => {
+    // Fallback cameras data (when API is not available)
+    const fallbackCameras: Camera[] = [
+      {
+        _id: "1",
+        name: "SONY S3",
+        category: "cameras",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.5,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "2",
+        name: "SONY R5",
+        category: "cameras",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.8,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "3",
+        name: "SONY R4",
+        category: "cameras",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.7,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "4",
+        name: "SONY R3",
+        category: "cameras",
+        image: "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.6,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "5",
+        name: "SONY FX9",
+        category: "cameras",
+        image: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
+        specifications: { connectivity: [] },
+        inStock: true,
+        stockQuantity: 1,
+        rating: 4.9,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+
+    // Fetch cameras from API
+    const fetchCameras = async () => {
       try {
         setIsLoading(true);
         setError(null);
-        const data = await getAllProducts();
-        setProducts(data);
+        const data = await getAllCameras();
+        setCameras(data);
       } catch (err) {
-        console.error("Failed to fetch products:", err);
-        setError("Failed to load products. Please try again later.");
-        // Fallback to initial products if API fails
-        setProducts(initialProducts);
+        console.error("Failed to fetch cameras:", err);
+        setError("Failed to load cameras. Using offline data.");
+        // Fallback to initial cameras if API fails
+        setCameras(fallbackCameras);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchProducts();
+    fetchCameras();
   }, []);
 
-  // Calculate category counts dynamically based on current products
+  // Calculate category counts dynamically based on current cameras
   const getCategoryCount = (categoryId: string) => {
-    if (categoryId === "all") return products.length;
-    return products.filter((product) => product.category === categoryId).length;
+    if (categoryId === "all") return cameras.length;
+    return cameras.filter((camera) => camera.category === categoryId).length;
   };
 
   const categories = [
@@ -200,16 +120,16 @@ const Products = () => {
     { id: "monitors", name: "Monitors", count: getCategoryCount("monitors") },
   ];
 
-  const filteredProducts = products.filter((product) => {
+  const filteredCameras = cameras.filter((camera) => {
     const matchesCategory =
-      selectedCategory === "all" || product.category === selectedCategory;
-    const matchesSearch = product.name
+      selectedCategory === "all" || camera.category === selectedCategory;
+    const matchesSearch = camera.name
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
-  const displayedProducts = filteredProducts.slice(0, visibleProducts);
+  const displayedCameras = filteredCameras.slice(0, visibleCameras);
 
   return (
     <div className="min-h-screen bg-background">
@@ -317,25 +237,25 @@ const Products = () => {
               {/* Products */}
               {!isLoading && !error && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {displayedProducts.map((product, index) => (
+                  {displayedCameras.map((camera, index) => (
                     <div
-                      key={product.id}
+                      key={camera._id}
                       className="group bg-card border border-border rounded-lg overflow-hidden hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-scale-in"
                       style={{ animationDelay: `${index * 0.05}s` }}
                     >
-                      {/* Product Image */}
+                      {/* Camera Image */}
                       <div className="aspect-square overflow-hidden bg-secondary/20">
                         <img
-                          src={product.image}
-                          alt={product.name}
+                          src={camera.image}
+                          alt={camera.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
                       </div>
 
-                      {/* Product Info */}
+                      {/* Camera Info */}
                       <div className="p-4 text-center">
                         <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors duration-300">
-                          {product.name}
+                          {camera.name}
                         </h3>
                       </div>
                     </div>
@@ -346,10 +266,10 @@ const Products = () => {
               {/* Load More Button */}
               {!isLoading &&
                 !error &&
-                filteredProducts.length > visibleProducts && (
+                filteredCameras.length > visibleCameras && (
                   <div className="flex justify-center animate-fade-in">
                     <Button
-                      onClick={() => setVisibleProducts((prev) => prev + 12)}
+                      onClick={() => setVisibleCameras((prev) => prev + 12)}
                       variant="default"
                       size="lg"
                       className="px-12"
@@ -360,7 +280,7 @@ const Products = () => {
                 )}
 
               {/* No Results */}
-              {!isLoading && !error && filteredProducts.length === 0 && (
+              {!isLoading && !error && filteredCameras.length === 0 && (
                 <div className="text-center py-16 animate-fade-in">
                   <p className="text-muted-foreground text-lg">
                     No products found matching your criteria.
