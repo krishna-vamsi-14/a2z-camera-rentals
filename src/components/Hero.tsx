@@ -81,7 +81,7 @@ const Hero = () => {
               variant="outline"
               size="lg"
               className="text-sm sm:text-base font-medium px-6 sm:px-8 tracking-wide w-full sm:w-auto"
-              onClick={() => navigate("/products")}
+              onClick={() => navigate("/admin")}
             >
               VIEW COLLECTION
             </Button>
