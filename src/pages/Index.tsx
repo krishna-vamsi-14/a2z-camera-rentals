@@ -15,7 +15,7 @@ const Index = () => {
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Navigation />
       <Hero />
-      <LatestCollection />
+      {/* <LatestCollection /> */}
       <Collections />
       <Brands />
       <Studio />
