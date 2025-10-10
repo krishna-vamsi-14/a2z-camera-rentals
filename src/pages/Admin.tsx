@@ -52,159 +52,170 @@ const Admin = () => {
     { value: "monitors", label: "Monitors" },
   ];
 
-  // Initial products data (same as in Products.tsx)
-  const initialProducts: Product[] = [
-    {
-      id: 1,
-      name: "SONY S3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 2,
-      name: "SONY R5",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 3,
-      name: "SONY R4",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 4,
-      name: "SONY R3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 5,
-      name: "SONY FX9",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 6,
-      name: "SONY FX6",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 7,
-      name: "SONY FX3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 8,
-      name: "SONY A7 M4",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 9,
-      name: "SONY A7 M3",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 10,
-      name: "SONY VENICE 2",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 11,
-      name: "SONY VENICE 2 WITH RIALTO",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
-    },
-    {
-      id: 12,
-      name: "NIKON Z8",
-      category: "cameras",
-      image:
-        "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
-    },
-    {
-      id: 13,
-      name: "Canon EF 24-70mm f/2.8L",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 14,
-      name: "Sony FE 70-200mm f/2.8",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 15,
-      name: "Sigma 35mm f/1.4",
-      category: "lenses",
-      image:
-        "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
-    },
-    {
-      id: 16,
-      name: "GoPro Hero 12",
-      category: "action",
-      image:
-        "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-    },
-    {
-      id: 17,
-      name: "DJI Osmo Action 4",
-      category: "action",
-      image:
-        "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
-    },
-    {
-      id: 18,
-      name: "DJI RS 3 Pro",
-      category: "gimbals",
-      image:
-        "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-    },
-    {
-      id: 19,
-      name: "Zhiyun Crane 3S",
-      category: "gimbals",
-      image:
-        "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
-    },
-    {
-      id: 20,
-      name: "Tilta Nucleus-M",
-      category: "focus",
-      image:
-        "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
-    },
-  ];
 
   const fetchProducts = useCallback(async () => {
+    // Initial products data (same as in Products.tsx)
+    const fallbackProducts: Product[] = [
+      {
+        id: 1,
+        name: "SONY S3",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 2,
+        name: "SONY R5",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 3,
+        name: "SONY R4",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 4,
+        name: "SONY R3",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 5,
+        name: "SONY FX9",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
+      },
+      {
+        id: 6,
+        name: "SONY FX6",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
+      },
+      {
+        id: 7,
+        name: "SONY FX3",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 8,
+        name: "SONY A7 M4",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 9,
+        name: "SONY A7 M3",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 10,
+        name: "SONY VENICE 2",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
+      },
+      {
+        id: 11,
+        name: "SONY VENICE 2 WITH RIALTO",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&q=80",
+      },
+      {
+        id: 12,
+        name: "NIKON Z8",
+        category: "cameras",
+        image:
+          "https://images.unsplash.com/photo-1606980635045-197461cf0c2a?w=400&q=80",
+      },
+      {
+        id: 13,
+        name: "Canon EF 24-70mm f/2.8L",
+        category: "lenses",
+        image:
+          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
+      },
+      {
+        id: 14,
+        name: "Sony FE 70-200mm f/2.8",
+        category: "lenses",
+        image:
+          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
+      },
+      {
+        id: 15,
+        name: "Sigma 35mm f/1.4",
+        category: "lenses",
+        image:
+          "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400&q=80",
+      },
+      {
+        id: 16,
+        name: "GoPro Hero 12",
+        category: "action",
+        image:
+          "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
+      },
+      {
+        id: 17,
+        name: "DJI Osmo Action 4",
+        category: "action",
+        image:
+          "https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=400&q=80",
+      },
+      {
+        id: 18,
+        name: "DJI RS 3 Pro",
+        category: "gimbals",
+        image:
+          "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
+      },
+      {
+        id: 19,
+        name: "Zhiyun Crane 3S",
+        category: "gimbals",
+        image:
+          "https://images.unsplash.com/photo-1589492477829-f2e8e5d0fd3f?w=400&q=80",
+      },
+      {
+        id: 20,
+        name: "Tilta Nucleus-M",
+        category: "focus",
+        image:
+          "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
+      },
+    ];
+
     try {
+      // Check if API URL is configured
+      const apiUrl = import.meta.env.VITE_API_URL;
+      if (!apiUrl) {
+        console.warn("API URL not configured, using fallback data");
+        setProducts(fallbackProducts);
+        return;
+      }
+      
       const data = await getAllProducts();
       setProducts(data);
     } catch (error) {
       console.error("Failed to fetch products:", error);
+      // Fallback to initial products if API fails
+      setProducts(fallbackProducts);
       toast({
-        title: "Error",
-        description: "Failed to load products. Please refresh the page.",
+        title: "Warning",
+        description: "Using offline data. API connection failed.",
         variant: "destructive",
       });
     }
@@ -333,25 +344,44 @@ const Admin = () => {
 
     // Create product via API
     try {
-      const createdProduct = await createProduct({
-        name: newProduct.name,
-        category: newProduct.category,
-        image: imageUrl,
-      });
+      const apiUrl = import.meta.env.VITE_API_URL;
+      if (!apiUrl) {
+        // Fallback: add to local state only
+        const newId = Math.max(...products.map(p => p.id), 0) + 1;
+        const createdProduct = {
+          id: newId,
+          name: newProduct.name,
+          category: newProduct.category,
+          image: imageUrl,
+        };
+        
+        setProducts([...products, createdProduct]);
+        
+        toast({
+          title: "Product Added (Offline)",
+          description: `${createdProduct.name} has been added locally`,
+        });
+      } else {
+        const createdProduct = await createProduct({
+          name: newProduct.name,
+          category: newProduct.category,
+          image: imageUrl,
+        });
 
-      // Update local state
-      setProducts([...products, createdProduct]);
+        // Update local state
+        setProducts([...products, createdProduct]);
+
+        toast({
+          title: "Product Added",
+          description: `${createdProduct.name} has been added successfully`,
+        });
+      }
 
       // Reset form
       setNewProduct({ name: "", category: "", image: "" });
       setImageFile(null);
       setImagePreview("");
       setUploadProgress(0);
-
-      toast({
-        title: "Product Added",
-        description: `${createdProduct.name} has been added successfully`,
-      });
     } catch (error) {
       console.error("Failed to create product:", error);
       toast({
@@ -368,16 +398,28 @@ const Admin = () => {
       confirm(`Are you sure you want to delete "${productToDelete?.name}"?`)
     ) {
       try {
-        await deleteProductApi(id);
+        const apiUrl = import.meta.env.VITE_API_URL;
+        if (!apiUrl) {
+          // Fallback: remove from local state only
+          const updatedProducts = products.filter((p) => p.id !== id);
+          setProducts(updatedProducts);
+          
+          toast({
+            title: "Product Deleted (Offline)",
+            description: `${productToDelete?.name} has been removed locally`,
+          });
+        } else {
+          await deleteProductApi(id);
 
-        // Update local state
-        const updatedProducts = products.filter((p) => p.id !== id);
-        setProducts(updatedProducts);
+          // Update local state
+          const updatedProducts = products.filter((p) => p.id !== id);
+          setProducts(updatedProducts);
 
-        toast({
-          title: "Product Deleted",
-          description: `${productToDelete?.name} has been deleted`,
-        });
+          toast({
+            title: "Product Deleted",
+            description: `${productToDelete?.name} has been deleted`,
+          });
+        }
       } catch (error) {
         console.error("Failed to delete product:", error);
         toast({
