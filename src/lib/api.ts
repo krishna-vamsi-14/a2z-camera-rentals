@@ -5,7 +5,7 @@
  * for CRUD operations on cameras.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://atoz-camera-rentals-be.vercel.app";
 
 export interface Camera {
   _id: string;
