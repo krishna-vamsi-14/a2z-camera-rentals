@@ -47,7 +47,7 @@ const About = () => {
     {
       question: "How can I rent equipment from A2Z Camera Rental?",
       answer:
-        "You can browse our catalog online, select the equipment you need, and complete the booking through our website. Alternatively, you can contact us directly via phone or visit our location. We'll guide you through the rental process and answer any questions.",
+        "You can browse our catalog online, select the equipment you need,you can contact us directly via phone or visit our location. We'll guide you through the rental process and answer any questions.",
     },
     {
       question: "What documents do I need to rent equipment?",

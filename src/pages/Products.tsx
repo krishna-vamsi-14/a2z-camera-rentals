@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import productsHero from "@/assets/products-hero.jpg";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { getAllCameras, Camera } from "@/lib/api";
 
 const Products = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [visibleCameras, setVisibleCameras] = useState(12);
@@ -131,6 +133,10 @@ const Products = () => {
 
   const displayedCameras = filteredCameras.slice(0, visibleCameras);
 
+  const handleCameraClick = (cameraId: string) => {
+    navigate(`/products/${cameraId}`);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -240,7 +246,8 @@ const Products = () => {
                   {displayedCameras.map((camera, index) => (
                     <div
                       key={camera._id}
-                      className="group bg-card border border-border rounded-lg overflow-hidden hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-scale-in"
+                      onClick={() => handleCameraClick(camera._id)}
+                      className="group bg-card border border-border rounded-lg overflow-hidden hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-scale-in cursor-pointer"
                       style={{ animationDelay: `${index * 0.05}s` }}
                     >
                       {/* Camera Image */}
@@ -248,7 +255,7 @@ const Products = () => {
                         <img
                           src={camera.image}
                           alt={camera.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
                         />
                       </div>
 
@@ -257,6 +264,9 @@ const Products = () => {
                         <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors duration-300">
                           {camera.name}
                         </h3>
+                        {/* <p className="text-[10px] text-muted-foreground mt-1">
+                          View details
+                        </p> */}
                       </div>
                     </div>
                   ))}

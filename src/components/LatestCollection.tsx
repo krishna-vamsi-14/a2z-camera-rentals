@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
@@ -12,6 +13,7 @@ interface Product {
 }
 
 const LatestCollection = () => {
+  const navigate = useNavigate();
   const [latestProducts, setLatestProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -105,7 +107,8 @@ const LatestCollection = () => {
           {latestProducts.map((product, index) => (
             <div
               key={product.id}
-              className="group relative bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10"
+              onClick={() => navigate(`/products/${product.id}`)}
+              className="group relative bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 cursor-pointer"
               style={{
                 animation: `fadeInUp 0.6s ease-out ${index * 0.1}s both`,
               }}
