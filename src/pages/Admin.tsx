@@ -107,6 +107,7 @@ const Admin = () => {
       
       const data = await getAllCameras();
       setCameras(data);
+      console.log(`Admin: Loaded ${data.length} cameras from API`);
     } catch (error) {
       console.error("Failed to fetch cameras:", error);
       // Fallback to initial cameras if API fails

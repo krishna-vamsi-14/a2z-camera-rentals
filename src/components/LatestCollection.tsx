@@ -23,13 +23,16 @@ const LatestCollection = () => {
 
   const fetchLatestProducts = async () => {
     try {
-      const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+      const API_URL = import.meta.env.VITE_API_URL || "https://atoz-camera-rentals-be.vercel.app";
       const response = await fetch(
         `${API_URL}/api/cameras?limit=6&sort=createdAt:desc`
       );
       if (response.ok) {
-        const products = await response.json();
+        const result = await response.json();
+        // Handle both paginated and non-paginated responses
+        const products = result.data || result;
         setLatestProducts(products);
+        console.log(`LatestCollection: Loaded ${products.length} products`);
       }
     } catch (error) {
       console.error("Error fetching latest products:", error);

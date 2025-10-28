@@ -82,13 +82,14 @@ const Products = () => {
       },
     ];
 
-    // Fetch cameras from API
+    // Fetch cameras from API (all pages)
     const fetchCameras = async () => {
       try {
         setIsLoading(true);
         setError(null);
         const data = await getAllCameras();
         setCameras(data);
+        console.log(`Loaded ${data.length} cameras from API`);
       } catch (err) {
         console.error("Failed to fetch cameras:", err);
         setError("Failed to load cameras. Using offline data.");
@@ -227,8 +228,12 @@ const Products = () => {
               {/* Loading State */}
               {isLoading && (
                 <div className="text-center py-16">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                   <p className="text-muted-foreground text-lg">
-                    Loading products...
+                    Loading all products...
+                  </p>
+                  <p className="text-muted-foreground text-sm mt-2">
+                    Fetching from multiple pages
                   </p>
                 </div>
               )}
@@ -242,7 +247,13 @@ const Products = () => {
 
               {/* Products */}
               {!isLoading && !error && (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <>
+                  <div className="text-center mb-6">
+                    <p className="text-muted-foreground text-sm">
+                      Showing {filteredCameras.length} of {cameras.length} products
+                    </p>
+                  </div>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                   {displayedCameras.map((camera, index) => (
                     <div
                       key={camera._id}
@@ -270,7 +281,8 @@ const Products = () => {
                       </div>
                     </div>
                   ))}
-                </div>
+                  </div>
+                </>
               )}
 
               {/* Load More Button */}

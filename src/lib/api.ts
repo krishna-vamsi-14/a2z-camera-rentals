@@ -34,21 +34,72 @@ export interface ApiResponse<T> {
   data: T;
 }
 
+export interface PaginationInfo {
+  current: number;
+  pages: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  success: boolean;
+  message: string;
+  data: T[];
+  pagination: PaginationInfo;
+}
+
 /**
- * Fetch all cameras from the server
+ * Fetch all cameras from the server (all pages)
  */
 export async function getAllCameras(): Promise<Camera[]> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/cameras`);
+    let allCameras: Camera[] = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // Fetch all pages
+    do {
+      const response = await fetch(`${API_BASE_URL}/api/cameras?page=${currentPage}`);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch cameras: ${response.statusText}`);
+      }
+
+      const result: PaginatedResponse<Camera> = await response.json();
+      
+      // Add cameras from current page
+      allCameras = [...allCameras, ...result.data];
+      
+      // Update pagination info
+      totalPages = result.pagination.pages;
+      currentPage++;
+      
+    } while (currentPage <= totalPages);
+
+    return allCameras;
+  } catch (error) {
+    console.error("Error fetching cameras:", error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch cameras with pagination info
+ */
+export async function getCamerasWithPagination(page: number = 1): Promise<{ cameras: Camera[]; pagination: PaginationInfo }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/cameras?page=${page}`);
 
     if (!response.ok) {
       throw new Error(`Failed to fetch cameras: ${response.statusText}`);
     }
 
-    const result: ApiResponse<Camera[]> = await response.json();
-    return result.data;
+    const result: PaginatedResponse<Camera> = await response.json();
+    return {
+      cameras: result.data,
+      pagination: result.pagination
+    };
   } catch (error) {
-    console.error("Error fetching cameras:", error);
+    console.error("Error fetching cameras with pagination:", error);
     throw error;
   }
 }
